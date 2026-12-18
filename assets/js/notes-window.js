@@ -1,6 +1,6 @@
 // A working copy of the Notes window: sidebar, search, cards by day, the detail card, and the
 // List / Graph switch. It shows whatever the store holds, including notes made on this page.
-import { Graph } from './graph.js?v=7';
+import { Graph } from './graph.js?v=9';
 
 const fold = text => text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
 const escape = text => text.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));

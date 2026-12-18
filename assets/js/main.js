@@ -1,8 +1,9 @@
-import { store } from './store.js?v=7';
-import { sound } from './sound.js?v=7';
-import { setupToasts } from './toast.js?v=7';
-import { setupCapture } from './capture.js?v=7';
-import { setupNotesWindow } from './notes-window.js?v=7';
+import { store } from './store.js?v=9';
+import { sound } from './sound.js?v=9';
+import { setupToasts } from './toast.js?v=9';
+import { setupCapture } from './capture.js?v=9';
+import { setupNotesWindow } from './notes-window.js?v=9';
+import { setupConsent } from './consent.js?v=9';
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = selector => document.querySelector(selector);
@@ -19,6 +20,34 @@ setupCapture({
   openNotes: () => scrollToSection('notes'),
   openDownload: () => scrollToSection('download'),
 });
+
+setupConsent();
+
+// ---------- Why: the paragraph lights up word by word as it passes through the screen ----------
+const lit = $('[data-lit]');
+if (lit) {
+  const spans = lit.textContent.trim().split(/\s+/).map(word => {
+    const span = document.createElement('span');
+    span.className = 'w';
+    span.textContent = word;
+    return span;
+  });
+  lit.textContent = '';
+  spans.forEach((span, i) => { if (i) lit.append(' '); lit.append(span); });
+  if (reduced) spans.forEach(span => span.classList.add('on'));
+  else {
+    let pending = false;
+    const light = () => {
+      pending = false;
+      const box = lit.getBoundingClientRect();
+      const progress = Math.min(1, Math.max(0, (innerHeight * 0.82 - box.top) / (box.height + innerHeight * 0.3)));
+      const count = Math.round(progress * spans.length);
+      spans.forEach((span, i) => span.classList.toggle('on', i < count));
+    };
+    addEventListener('scroll', () => { if (!pending) { pending = true; requestAnimationFrame(light); } }, { passive: true });
+    light();
+  }
+}
 
 // ---------- Things fade up into place as they arrive ----------
 const revealer = new IntersectionObserver(entries => {

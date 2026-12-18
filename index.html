@@ -2,18 +2,6 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<script>
-  // Google Analytics, on the live site only, so local previews aren't counted.
-  if (location.hostname === 'saybar.app') {
-    window.dataLayer = window.dataLayer || [];
-    window.gtag = function () { window.dataLayer.push(arguments); };
-    window.gtag('js', new Date());
-    const tag = document.createElement('script');
-    tag.async = true;
-    tag.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-5J7P56GJ';
-    document.head.appendChild(tag);
-  }
-</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Saybar: say it, it's sorted</title>
 <meta name="description" content="Hold a shortcut, speak, let go. Saybar turns what you said into a note, files it and links it to what it relates to, all on your Mac. Free and open source.">
@@ -30,8 +18,8 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="alternate" type="application/rss+xml" title="Saybar updates" href="appcast.xml">
-<link rel="stylesheet" href="assets/site.css?v=7">
-<script type="module" src="assets/js/main.js?v=7"></script>
+<link rel="stylesheet" href="assets/site.css?v=9">
+<script type="module" src="assets/js/main.js?v=9"></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -105,6 +93,13 @@
   <span class="typed-hint"><kbd>Return</kbd> saves · <kbd>Esc</kbd> cancels</span>
 </form>
 <div class="toasts" aria-live="polite"></div>
+<div class="consent" role="dialog" aria-labelledby="consent-text" hidden>
+  <p id="consent-text"><strong>Counting visits?</strong> This website can use Google Analytics to see how many people stop by. The app itself never tracks you.</p>
+  <div class="consent-actions">
+    <button type="button" class="consent-no" data-consent="deny">No thanks</button>
+    <button type="button" class="consent-yes" data-consent="allow">Allow</button>
+  </div>
+</div>
 <p class="sr-only" aria-live="assertive" id="announcer"></p>
 
 <main id="top">
@@ -116,9 +111,9 @@
       <div class="float f4" data-depth="1.2"><p>Fix the loose handle on the back door</p><span class="tag" style="--c:var(--c4)">Home</span></div>
     </div>
     <div class="hero-copy">
-      <p class="eyebrow" data-reveal><span class="eyebrow-dot"></span>A menu-bar app for macOS</p>
+      <p class="eyebrow" data-reveal><span class="eyebrow-dot"></span>Free and open source<span class="eyebrow-more"><span class="eyebrow-sep"></span>Lives in your Mac's menu bar</span></p>
       <h1 data-reveal><span class="line">Say it.</span><span class="line">It's sorted<span class="accent">.</span></span></h1>
-      <p class="lede" data-reveal>Hold a shortcut, speak, let go. Saybar turns what you said into a note, files it in the right place and links it to what it relates to. All of it on your Mac.</p>
+      <p class="lede" data-reveal>Good thoughts turn up at bad moments. Saybar keeps them without pulling you out of what you're doing: hold a key, say it, let go. It's saved, sorted and linked, all on your Mac.</p>
       <div class="try" data-reveal>
         <button class="keys" type="button" aria-label="Press and hold to try a voice note">
           <kbd>⌃</kbd><kbd>⌥</kbd><kbd class="space">Space</kbd>
@@ -128,6 +123,12 @@
       <p class="try-feedback" aria-hidden="true"></p>
     </div>
     <a class="scroll-cue" href="#how" aria-label="Scroll to how it works"><span></span></a>
+  </section>
+
+  <section class="why" aria-label="Why Saybar">
+    <p class="kicker" data-reveal>Why Saybar</p>
+    <p class="why-text" data-lit>You have thousands of thoughts a day. The useful ones turn up halfway through an email, in the middle of a call, three tabs deep in something else. Keeping one means opening another app, finding the right note, typing it out and finding your place again. So you tell yourself you'll remember. You usually don't.</p>
+    <p class="why-answer" data-reveal>Saybar keeps them for you. Say it in a breath, carry on, and find it later right where you'd look.</p>
   </section>
 
   <section id="how" class="story">
@@ -163,17 +164,17 @@
         <li class="step" data-step="1">
           <span class="step-no">01</span>
           <h3>Hold and speak.</h3>
-          <p>From any app, without switching to anything. A small pill drops out of the menu bar and shows your words as they land, so you know it heard you.</p>
+          <p>Wherever you are. No app to open, no note to find. A small pill drops out of the menu bar and shows your words as they land, so you know it heard you.</p>
         </li>
         <li class="step" data-step="2">
           <span class="step-no">02</span>
-          <h3>Let go. It's saved.</h3>
-          <p>The note is written down before anything clever happens. Nothing to confirm, nothing to name. If the rest fails, your words are still there, waiting in Inbox.</p>
+          <h3>Let go. Carry on.</h3>
+          <p>It's saved the moment you let go. Nothing to name, nothing to file, nothing to confirm, so you're back in what you were doing before the thought goes cold.</p>
         </li>
         <li class="step" data-step="3">
           <span class="step-no">03</span>
-          <h3>Filed and linked.</h3>
-          <p>Apple Intelligence on your Mac picks a category or starts a new one, then links the note to the ones it relates to, and tells you why.</p>
+          <h3>Find it where you'd look.</h3>
+          <p>Apple Intelligence on your Mac files it in the right category and links it to what it relates to, so tomorrow it's sitting next to the notes it belongs with.</p>
         </li>
       </ol>
     </div>
@@ -235,7 +236,7 @@
         <p>One small database in your Library folder. Export every note as Markdown whenever you like, or erase the lot.</p>
       </article>
     </div>
-    <p class="privacy-foot" data-reveal>No account, no analytics, no crash reports. The only time Saybar uses the network is to check for updates, and you can turn that off.</p>
+    <p class="privacy-foot" data-reveal>The app has no account, no analytics and no crash reports. It only goes online to check for updates, and you can turn that off.</p>
   </section>
 
   <section id="details" class="details" aria-label="Details">
@@ -262,8 +263,8 @@
       <div class="teach-demo" aria-hidden="true"><span class="tchip" style="--c:var(--c5)">Work</span><svg><use href="#i-arrow"/></svg><span class="tchip" style="--c:var(--c4)">Home</span></div>
     </article>
     <article class="tile bar-tile" data-reveal>
-      <h3>Lives in the menu bar.</h3>
-      <p>No Dock icon, no window in your way. It opens at login if you want it to.</p>
+      <h3>Out of the way until you need it.</h3>
+      <p>No Dock icon, no window to manage. It waits in the menu bar and opens at login if you want it to.</p>
       <div class="mini-bar" aria-hidden="true"><span></span><span></span><svg><use href="#i-bubble"/></svg><b>9:41</b></div>
     </article>
     <article class="tile export-tile" data-reveal>
@@ -292,13 +293,13 @@ Book the train to Edinburgh for the twelfth
       <a class="button download-link" href="https://github.com/saybar-app/saybar/releases/latest"><svg><use href="#i-down"/></svg>Download for Mac</a>
       <a class="button ghost" href="https://github.com/saybar-app/saybar"><svg><use href="#i-github"/></svg>View the source</a>
     </div>
-    <p class="dl-meta" data-reveal><span class="version">Free</span> · macOS 26 or later · Apple Silicon</p>
+    <p class="dl-meta" data-reveal><span class="version">Free</span> · open source · macOS 26 or later · Apple Silicon</p>
   </section>
 </main>
 
 <footer class="footer">
   <p><svg><use href="#i-bubble-fill"/></svg>Saybar</p>
-  <p>Free and open source under the MIT License · <a class="with-icon" href="https://github.com/saybar-app/saybar"><svg><use href="#i-github"/></svg>Source</a> · <a href="appcast.xml">Update feed</a></p>
+  <p>Free and open source under the MIT License · <a class="with-icon" href="https://github.com/saybar-app/saybar"><svg><use href="#i-github"/></svg>Source</a> · <a href="appcast.xml">Update feed</a> · <button type="button" class="consent-open">Analytics choices</button></p>
   <p class="credit">Made with <svg class="heart" aria-label="love" role="img"><use href="#i-heart"/></svg> by <a href="https://sethi.io">Dep</a></p>
 </footer>
 </body>

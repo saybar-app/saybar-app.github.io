@@ -1,6 +1,6 @@
 // The page's notes, shared by the capture demo, the toasts, the list and the graph.
-import { NOTES, CATEGORIES, SLOT_COLOURS, CONFIRMED_LINKS } from './data.js?v=7';
-import { Brain, reason } from './brain.js?v=7';
+import { NOTES, CATEGORIES, SLOT_COLOURS, CONFIRMED_LINKS } from './data.js?v=9';
+import { Brain, reason } from './brain.js?v=9';
 
 const pairKey = (a, b) => (a < b ? `${a}|${b}` : `${b}|${a}`);
 
