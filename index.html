@@ -2,232 +2,289 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Saybar: voice notes from your menu bar</title>
-<meta name="description" content="Hold a shortcut, speak, and your note is saved, sorted and linked, all on your Mac. Free and open source.">
-<meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#F6F4EF" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#10131C" media="(prefers-color-scheme: dark)">
-<meta property="og:title" content="Saybar">
-<meta property="og:description" content="Hold a shortcut, speak, and your note is saved, sorted and linked, all on your Mac.">
-<meta property="og:image" content="https://saybar.app/icon.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Saybar: say it, it's sorted</title>
+<meta name="description" content="Hold a shortcut, speak, let go. Saybar turns what you said into a note, files it and links it to what it relates to, all on your Mac. Free and open source.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#10131C">
+<meta property="og:title" content="Saybar: say it, it's sorted">
+<meta property="og:description" content="Voice notes from the Mac menu bar, sorted and linked on device. Free and open source.">
+<meta property="og:image" content="https://saybar.app/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta property="og:url" content="https://saybar.app/">
 <meta property="og:type" content="website">
-<meta name="twitter:card" content="summary">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="alternate" type="application/rss+xml" title="Saybar updates" href="appcast.xml">
-<style>
-  :root {
-    --scene: #F6F4EF;
-    --ink: #16181D;
-    --ink-quiet: rgba(22, 24, 29, 0.78);
-    --card: rgba(255, 255, 255, 0.72);
-    --hairline: rgba(22, 24, 29, 0.10);
-    --accent: #F5A524;
-    --accent-ink: #1F1400;
-    --bloom-pink: rgba(226, 120, 154, 0.34);
-    --bloom-purple: rgba(141, 127, 224, 0.30);
-    --bloom-marigold: rgba(245, 165, 36, 0.24);
-    --bloom-blue: rgba(89, 158, 220, 0.20);
-    --radius-card: 18px;
-    --gutter: 16px;
-    --column: 880px;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --scene: #10131C;
-      --ink: #F2F3F5;
-      --ink-quiet: rgba(242, 243, 245, 0.80);
-      --card: rgba(27, 31, 43, 0.72);
-      --hairline: rgba(242, 243, 245, 0.12);
-      --accent: #FFB84D;
-      --bloom-pink: rgba(226, 120, 154, 0.30);
-      --bloom-purple: rgba(141, 127, 224, 0.30);
-      --bloom-marigold: rgba(255, 184, 77, 0.20);
-      --bloom-blue: rgba(116, 177, 232, 0.16);
-    }
-  }
-
-  * { box-sizing: border-box; }
-  html { -webkit-text-size-adjust: 100%; }
-  body {
-    margin: 0;
-    min-height: 100vh;
-    background: var(--scene);
-    color: var(--ink);
-    font-family: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", sans-serif;
-    font-size: 17px;
-    line-height: 1.5;
-    overflow-x: hidden;
-  }
-
-  /* The scene: soft blooms drifting slowly behind everything, as in the app. */
-  .scene { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
-  .bloom { position: absolute; width: 70vmax; height: 70vmax; border-radius: 50%; }
-  .bloom.pink { background: radial-gradient(closest-side, var(--bloom-pink), transparent); top: -30vmax; left: -22vmax; animation: drift-a 75s ease-in-out infinite alternate; }
-  .bloom.purple { background: radial-gradient(closest-side, var(--bloom-purple), transparent); bottom: -34vmax; right: -24vmax; animation: drift-b 75s ease-in-out infinite alternate; }
-  .bloom.blue { background: radial-gradient(closest-side, var(--bloom-blue), transparent); top: 30vh; left: -40vmax; animation: drift-b 90s ease-in-out infinite alternate; }
-  .bloom.marigold { width: 36vmax; height: 36vmax; background: radial-gradient(closest-side, var(--bloom-marigold), transparent); top: 18vh; right: -14vmax; animation: drift-a 60s ease-in-out infinite alternate; }
-  @keyframes drift-a { to { transform: translate(5vmax, 4vmax); } }
-  @keyframes drift-b { to { transform: translate(-4vmax, -5vmax); } }
-  @media (prefers-reduced-motion: reduce) { .bloom { animation: none; } }
-
-  main { max-width: var(--column); margin: 0 auto; padding: 72px var(--gutter) 40px; }
-
-  .hero { text-align: center; }
-  .hero img {
-    width: 152px; height: 152px;
-    border-radius: 34px;
-    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.28);
-  }
-  h1 { font-size: clamp(44px, 9vw, 64px); line-height: 1.05; letter-spacing: -0.02em; margin: 28px 0 12px; font-weight: 800; }
-  .lede { font-size: clamp(19px, 3.2vw, 22px); color: var(--ink-quiet); max-width: 560px; margin: 0 auto; }
-
-  .download { margin: 36px 0 0; display: flex; flex-direction: column; align-items: center; gap: 12px; }
-  .button {
-    display: inline-flex; align-items: center; gap: 10px;
-    padding: 15px 28px;
-    border-radius: 999px;
-    background: var(--accent);
-    color: var(--accent-ink);
-    font-weight: 700; font-size: 18px;
-    text-decoration: none;
-    box-shadow: 0 8px 28px rgba(245, 165, 36, 0.35);
-    transition: transform 0.15s ease, box-shadow 0.15s ease;
-  }
-  .button:hover { transform: translateY(-1px); box-shadow: 0 12px 34px rgba(245, 165, 36, 0.45); }
-  .button:active { transform: translateY(1px) scale(0.98); }
-  .button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
-  .button svg { width: 20px; height: 20px; }
-  .meta { color: var(--ink-quiet); font-size: 15px; margin: 0; }
-
-  .features { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin: 72px 0 0; padding: 0; list-style: none; }
-  .card {
-    background: var(--card);
-    border-radius: var(--radius-card);
-    padding: 22px 22px 20px;
-    -webkit-backdrop-filter: blur(24px) saturate(1.3);
-    backdrop-filter: blur(24px) saturate(1.3);
-  }
-  .card h2 { font-size: 20px; margin: 0 0 6px; font-weight: 700; }
-  .card p { margin: 0; color: var(--ink-quiet); }
-
-  kbd {
-    font-family: inherit; font-size: 0.88em; font-weight: 600;
-    padding: 1px 7px; border-radius: 6px;
-    background: var(--hairline);
-    white-space: nowrap;
-  }
-
-  .shortcuts { margin: 48px 0 0; }
-  .shortcuts h2 { font-size: 22px; margin: 0 0 12px; text-align: center; }
-  .shortcuts table { width: 100%; border-collapse: separate; border-spacing: 0; }
-  .shortcuts td { padding: 12px 16px; vertical-align: top; }
-  .shortcuts tr + tr td { border-top: 1px solid var(--hairline); }
-  .shortcuts td:first-child { width: 46%; }
-  .shortcuts td:last-child { color: var(--ink-quiet); }
-
-  footer { text-align: center; color: var(--ink-quiet); font-size: 15px; padding: 56px var(--gutter) 40px; }
-  footer a, .meta a { color: inherit; text-underline-offset: 3px; }
-  footer p { margin: 4px 0; }
-
-  @media (max-width: 640px) {
-    main { padding-top: 48px; }
-    .hero img { width: 120px; height: 120px; border-radius: 27px; }
-    .features { grid-template-columns: 1fr; margin-top: 56px; }
-    .shortcuts td { display: block; width: auto !important; padding: 4px 16px; }
-    .shortcuts td:first-child { padding-top: 12px; }
-    .shortcuts td:last-child { padding-bottom: 12px; }
-    .shortcuts tr + tr td { border-top: none; }
-    .shortcuts tr + tr td:first-child { border-top: 1px solid var(--hairline); }
-  }
-</style>
+<link rel="stylesheet" href="assets/site.css?v=6">
+<script type="module" src="assets/js/main.js?v=6"></script>
 </head>
 <body>
-<div class="scene" aria-hidden="true">
-  <div class="bloom pink"></div>
-  <div class="bloom blue"></div>
-  <div class="bloom purple"></div>
-  <div class="bloom marigold"></div>
-</div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-bubble" viewBox="0 0 18 18"><path d="M6.5 3H11.5A5 5 0 0 1 11.5 13H8.4L3.7 15.7L4.6 12.62A5 5 0 0 1 6.5 3Z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><ellipse cx="6.7" cy="7.9" rx=".8" ry="1.15" fill="currentColor"/><ellipse cx="11.3" cy="7.9" rx=".8" ry="1.15" fill="currentColor"/></symbol>
+    <symbol id="i-bubble-fill" viewBox="0 0 18 18"><path d="M6.5 3H11.5A5 5 0 0 1 11.5 13H8.4L3.7 15.7L4.6 12.62A5 5 0 0 1 6.5 3Z" fill="currentColor" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><ellipse cx="6.7" cy="7.9" rx=".8" ry="1.15" fill="#10131C"/><ellipse cx="11.3" cy="7.9" rx=".8" ry="1.15" fill="#10131C"/></symbol>
+    <symbol id="i-voice" viewBox="0 0 16 16"><g stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2.5 6.5v3M5.5 4v8M8.5 2.5v11M11.5 5v6M14 7v2"/></g></symbol>
+    <symbol id="i-typed" viewBox="0 0 16 16"><rect x="1.5" y="3.5" width="13" height="9" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.3"/><g fill="currentColor"><circle cx="4.5" cy="6.6" r=".8"/><circle cx="7" cy="6.6" r=".8"/><circle cx="9.5" cy="6.6" r=".8"/><circle cx="12" cy="6.6" r=".8"/><rect x="5" y="9" width="6" height="1.4" rx=".7"/></g></symbol>
+    <symbol id="i-close" viewBox="0 0 16 16"><path d="M4.5 4.5l7 7m0-7l-7 7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-search" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10.5 10.5L14 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+    <symbol id="i-stack" viewBox="0 0 18 18"><path d="M3 7.5l6-3 6 3-6 3z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M3 10.5l6 3 6-3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+    <symbol id="i-inbox" viewBox="0 0 18 18"><path d="M2.8 9.5l2-5h8.4l2 5v3.2a1.6 1.6 0 0 1-1.6 1.6H4.4a1.6 1.6 0 0 1-1.6-1.6z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M2.8 9.5h3.6l1 1.6h3.2l1-1.6h3.6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 18 18"><path d="M3.5 5h11M7 5V3.6h4V5M5 5l.7 9.4a1.2 1.2 0 0 0 1.2 1.1h4.2a1.2 1.2 0 0 0 1.2-1.1L13 5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+    <symbol id="i-links" viewBox="0 0 18 18"><g fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="4" cy="5" r="1.8"/><circle cx="14" cy="5" r="1.8"/><circle cx="9" cy="13.5" r="1.8"/><path d="M5.8 5h6.4M5 6.6l3 5.4M13 6.6l-3 5.4" stroke-dasharray="1.6 1.6"/></g></symbol>
+    <symbol id="i-sound" viewBox="0 0 18 18"><path d="M3 7h2.6L9 4.2v9.6L5.6 11H3z" fill="currentColor"/><path d="M11.6 6.4a3.6 3.6 0 0 1 0 5.2M13.6 4.4a6.4 6.4 0 0 1 0 9.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></symbol>
+    <symbol id="i-mute" viewBox="0 0 18 18"><path d="M3 7h2.6L9 4.2v9.6L5.6 11H3z" fill="currentColor"/><path d="M12 7l4 4m0-4l-4 4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></symbol>
+    <symbol id="i-down" viewBox="0 0 20 20"><path d="M10 3.5v10m0 0l-4-4m4 4l4-4M4.5 16.5h11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 16 16"><path d="M3 8h10m0 0L9 4m4 4l-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  </defs>
+</svg>
 
-<main>
+<div class="scene" aria-hidden="true">
+  <div class="bloom b1"></div><div class="bloom b2"></div><div class="bloom b3"></div><div class="bloom b4"></div><div class="bloom b5"></div>
+</div>
+<div class="grain" aria-hidden="true"></div>
+
+<!-- The page's top bar behaves like the Mac's menu bar: Saybar's bubble sits on the right. -->
+<header class="menubar">
+  <a class="brand" href="#top" aria-label="Saybar, back to the top">
+    <svg class="brand-mark"><use href="#i-bubble-fill"/></svg><span>Saybar</span>
+  </a>
+  <nav class="menu-links" aria-label="Sections">
+    <a href="#how">How it works</a>
+    <a href="#notes">Notes</a>
+    <a href="#privacy">Privacy</a>
+    <a href="https://github.com/saybar-app/saybar">Source</a>
+  </nav>
+  <div class="menu-right">
+    <button class="menu-icon sound-toggle" type="button" aria-pressed="true" aria-label="Sounds on">
+      <svg><use href="#i-sound"/></svg>
+    </button>
+    <div class="status-wrap">
+      <button class="status-item" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Saybar menu">
+        <svg class="status-outline"><use href="#i-bubble"/></svg><svg class="status-fill"><use href="#i-bubble-fill"/></svg>
+      </button>
+      <div class="status-menu" role="menu" hidden>
+        <button role="menuitem" data-action="voice">New Voice Note<kbd>⌃⌥Space</kbd></button>
+        <button role="menuitem" data-action="typed">New Typed Note<kbd>⌃⌥N</kbd></button>
+        <button role="menuitem" data-action="notes">Open Notes<kbd>⌃⌥O</kbd></button>
+        <hr>
+        <button role="menuitem" data-action="updates">Check for Updates…</button>
+        <a role="menuitem" href="https://github.com/saybar-app/saybar">Source Code</a>
+      </div>
+    </div>
+    <time class="clock" aria-hidden="true"></time>
+    <a class="menu-download download-link" href="https://github.com/saybar-app/saybar/releases/latest">Download</a>
+  </div>
+</header>
+
+<!-- The capture pill grows out of the bubble in the bar above. -->
+<div class="pill" aria-hidden="true">
+  <div class="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="pill-words"><div class="pill-track"></div></div>
+  <span class="pill-hint">Release to save</span>
+</div>
+<form class="typed" hidden>
+  <label class="sr-only" for="typed-input">New typed note</label>
+  <textarea id="typed-input" rows="1" placeholder="What's on your mind?" maxlength="280"></textarea>
+  <span class="typed-hint"><kbd>Return</kbd> saves · <kbd>Esc</kbd> cancels</span>
+</form>
+<div class="toasts" aria-live="polite"></div>
+<p class="sr-only" aria-live="assertive" id="announcer"></p>
+
+<main id="top">
   <section class="hero">
-    <img src="icon.png" alt="The Saybar icon: a smiling marigold speech bubble" width="152" height="152">
-    <h1>Saybar</h1>
-    <p class="lede">Hold a shortcut, speak, and your note is saved, sorted and linked, all on your Mac.</p>
-    <div class="download">
-      <a class="button" id="download" href="https://github.com/saybar-app/saybar/releases/latest">
-        <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 3v10m0 0-4-4m4 4 4-4M4 16h12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        Download for Mac
-      </a>
-      <p class="meta"><span id="version">Free</span> · macOS 26 or later · Apple Silicon</p>
+    <div class="hero-floats" aria-hidden="true">
+      <div class="float f1" data-depth="0.6"><p>Book the train to Edinburgh for the twelfth</p><span class="tag" style="--c:var(--c1)">Trip</span></div>
+      <div class="float f2" data-depth="1"><p>Frozen peas, yoghurt and the good bread</p><span class="tag" style="--c:var(--c2)">Groceries</span></div>
+      <div class="float f3" data-depth="0.8"><p>What if the lighthouse podcast had one episode per keeper</p><span class="tag" style="--c:var(--c3)">Ideas</span><span class="tag ghost">Linked to 2 notes</span></div>
+      <div class="float f4" data-depth="1.2"><p>Fix the loose handle on the back door</p><span class="tag" style="--c:var(--c4)">Home</span></div>
+    </div>
+    <div class="hero-copy">
+      <p class="eyebrow" data-reveal><span class="eyebrow-dot"></span>A menu-bar app for macOS</p>
+      <h1 data-reveal><span class="line">Say it.</span><span class="line">It's sorted<span class="accent">.</span></span></h1>
+      <p class="lede" data-reveal>Hold a shortcut, speak, let go. Saybar turns what you said into a note, files it in the right place and links it to what it relates to. All of it on your Mac.</p>
+      <div class="try" data-reveal>
+        <button class="keys" type="button" aria-label="Press and hold to try a voice note">
+          <kbd>⌃</kbd><kbd>⌥</kbd><kbd class="space">Space</kbd>
+        </button>
+        <p class="try-label"><strong>Try it here.</strong> <span class="fine-only">Hold <kbd>Space</kbd>, or press and hold the keys.</span><span class="touch-only">Press and hold the keys.</span> Let go to save.</p>
+      </div>
+      <p class="try-feedback" aria-hidden="true"></p>
+    </div>
+    <a class="scroll-cue" href="#how" aria-label="Scroll to how it works"><span></span></a>
+  </section>
+
+  <section id="how" class="story">
+    <div class="story-intro" data-reveal>
+      <p class="kicker">How it works</p>
+      <h2>Three things happen<br> when you let go.</h2>
+    </div>
+    <div class="story-grid">
+      <div class="story-visual" aria-hidden="true">
+        <div class="sv-stage">
+          <div class="sv-bar"><i></i><i></i><i></i><span class="sv-status"><svg class="sv-bubble"><use href="#i-bubble"/></svg><svg class="sv-bubble-fill"><use href="#i-bubble-fill"/></svg></span><b>9:41</b></div>
+          <div class="sv-app"><span class="sv-app-title"></span><i style="width:78%"></i><i style="width:92%"></i><i style="width:64%"></i><i style="width:85%"></i><i style="width:40%"></i></div>
+          <div class="sv-pill">
+            <div class="wave small"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <p class="sv-words"><span>Compare</span> <span>the</span> <span>two</span> <span>Edinburgh</span> <span>hotels</span> <span>before</span> <span>booking</span></p>
+          </div>
+          <div class="sv-card main">
+            <p>Compare the two Edinburgh hotels before booking</p>
+            <div class="meta"><svg><use href="#i-voice"/></svg><span>Just now</span><span class="sv-chip"><span class="sorting">Sorting</span><span class="filed"><i style="--c:var(--c1)"></i>Trip</span></span></div>
+          </div>
+          <svg class="sv-link" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M10 0 C 10 30, 30 46, 58 48"/><path class="p2" d="M10 0 C 10 62, 40 96, 80 97"/></svg>
+          <div class="sv-card related">
+            <p>Check if the hotel has somewhere to leave bags before check-in</p>
+            <div class="meta"><span class="reason">Both mention hotel</span></div>
+          </div>
+          <div class="sv-card related second">
+            <p>Book the train to Edinburgh for the twelfth</p>
+            <div class="meta"><span class="reason">Both mention Edinburgh</span></div>
+          </div>
+        </div>
+      </div>
+      <ol class="story-steps">
+        <li class="step" data-step="1">
+          <span class="step-no">01</span>
+          <h3>Hold and speak.</h3>
+          <p>From any app, without switching to anything. A small pill drops out of the menu bar and shows your words as they land, so you know it heard you.</p>
+        </li>
+        <li class="step" data-step="2">
+          <span class="step-no">02</span>
+          <h3>Let go. It's saved.</h3>
+          <p>The note is written down before anything clever happens. Nothing to confirm, nothing to name. If the rest fails, your words are still there, waiting in Inbox.</p>
+        </li>
+        <li class="step" data-step="3">
+          <span class="step-no">03</span>
+          <h3>Filed and linked.</h3>
+          <p>Apple Intelligence on your Mac picks a category or starts a new one, then links the note to the ones it relates to, and tells you why.</p>
+        </li>
+      </ol>
     </div>
   </section>
 
-  <ul class="features">
-    <li class="card">
-      <h2>Hold, speak, let go</h2>
-      <p>Hold <kbd>⌃ ⌥ Space</kbd> wherever you are and say what's on your mind. Let go and it's a note. A small toast shows where it was filed.</p>
-    </li>
-    <li class="card">
-      <h2>Sorted for you</h2>
-      <p>Each note lands in a category and is linked to the notes it relates to. Move one yourself and Saybar remembers; your choices always win.</p>
-    </li>
-    <li class="card">
-      <h2>See how it connects</h2>
-      <p>Search, edit and re-file in the Notes window, or switch to the graph to see your categories and the links between notes.</p>
-    </li>
-    <li class="card">
-      <h2>Stays on your Mac</h2>
-      <p>Speech recognition, sorting and storage all happen on device. No account, no analytics, no tracking. The only request it makes is the update check.</p>
-    </li>
-  </ul>
+  <section id="notes" class="notes">
+    <div class="section-head" data-reveal>
+      <p class="kicker">The Notes window</p>
+      <h2>Everything you've said,<br> in one calm place.</h2>
+      <p class="sub">This is a working copy, running in your browser. Pick a category, search, open a note to see what it's linked to, or switch to the graph. Notes you make on this page land here too.</p>
+    </div>
 
-  <section class="shortcuts card" aria-labelledby="shortcuts-title">
-    <h2 id="shortcuts-title">Shortcuts</h2>
-    <table>
-      <tr><td><kbd>⌃ ⌥ Space</kbd> (hold)</td><td>Record a voice note; let go to save</td></tr>
-      <tr><td><kbd>⌃ ⌥ N</kbd></td><td>Type a note</td></tr>
-      <tr><td><kbd>⌃ ⌥ O</kbd></td><td>Open the Notes window</td></tr>
-    </table>
+    <div class="win" data-reveal data-filter="all" data-view="list">
+      <div class="win-scene" aria-hidden="true"><i class="wb wb1"></i><i class="wb wb2"></i><i class="wb wb3"></i></div>
+      <aside class="win-side" aria-label="Notes sidebar">
+        <div class="lights" aria-hidden="true"><i></i><i></i><i></i></div>
+        <nav class="side-list"></nav>
+      </aside>
+      <div class="win-main">
+        <div class="win-bar">
+          <div class="switch" role="tablist" aria-label="View">
+            <span class="switch-thumb"></span>
+            <button role="tab" type="button" aria-selected="true" data-view="list">List</button>
+            <button role="tab" type="button" aria-selected="false" data-view="graph">Graph</button>
+          </div>
+          <button class="bar-icon suggestions" type="button" aria-pressed="false" aria-label="Show all suggestions" title="Show all suggestions"><svg><use href="#i-links"/></svg></button>
+          <label class="search"><svg><use href="#i-search"/></svg><span class="sr-only">Search notes</span><input type="search" placeholder="Search" autocomplete="off" spellcheck="false"></label>
+        </div>
+        <div class="win-chips" aria-label="Categories"></div>
+        <div class="win-body">
+          <div class="win-list" tabindex="-1"></div>
+          <div class="win-graph"><canvas aria-label="Graph of notes and categories" role="img"></canvas><div class="graph-card" hidden></div><p class="graph-help">Drag to pan · pinch to zoom · click a hub to filter</p></div>
+          <article class="detail" hidden></article>
+        </div>
+      </div>
+    </div>
+    <p class="notes-foot" data-reveal>Sorting on this page is a few lines of JavaScript imitating the app. In Saybar it's Apple's on-device language model, and it learns from every note you move.</p>
+  </section>
+
+  <section id="privacy" class="privacy">
+    <div class="privacy-head" data-reveal>
+      <p class="kicker">Private by design</p>
+      <h2>Nothing you say<br> leaves your Mac.</h2>
+    </div>
+    <div class="privacy-grid">
+      <article class="ptile" data-reveal>
+        <span class="ptile-no">Speech</span>
+        <h3>Heard on device</h3>
+        <p>Apple's on-device recognition turns your voice into text as you speak. The words are kept; the sound isn't.</p>
+      </article>
+      <article class="ptile" data-reveal>
+        <span class="ptile-no">Sorting</span>
+        <h3>Thought about on device</h3>
+        <p>Apple Intelligence picks the category on your Mac. Without it, Saybar files a note next to the ones it's most like.</p>
+      </article>
+      <article class="ptile" data-reveal>
+        <span class="ptile-no">Storage</span>
+        <h3>Kept on device</h3>
+        <p>One small database in your Library folder. Export every note as Markdown whenever you like, or erase the lot.</p>
+      </article>
+    </div>
+    <p class="privacy-foot" data-reveal>No account, no analytics, no crash reports. The only time Saybar uses the network is to check for updates, and you can turn that off.</p>
+  </section>
+
+  <section id="details" class="details" aria-label="Details">
+    <article class="tile wide typed-tile" data-reveal>
+      <div class="tile-copy">
+        <h3>Type when you can't talk.</h3>
+        <p><kbd>⌃</kbd><kbd>⌥</kbd><kbd>N</kbd> opens a field in the middle of the screen. Return saves, and it's sorted the same way.</p>
+      </div>
+      <form class="tile-field">
+        <label class="sr-only" for="tile-input">Type a note</label>
+        <input id="tile-input" type="text" placeholder="What's on your mind?" maxlength="200" autocomplete="off">
+        <button type="submit">Save</button>
+      </form>
+    </article>
+    <article class="tile modes-tile" data-reveal>
+      <h3>Hold, or tap.</h3>
+      <p>Hold the shortcut while you talk, or tap it once and pause when you're done.</p>
+      <div class="mini-pill"><div class="wave tiny"><i></i><i></i><i></i><i></i><i></i></div><span class="mini-hint" data-hold="Release to save" data-tap="Pause to save">Release to save</span></div>
+      <div class="seg" role="radiogroup" aria-label="Capture mode"><button type="button" role="radio" aria-checked="true" data-mode="hold">Hold</button><button type="button" role="radio" aria-checked="false" data-mode="tap">Tap</button></div>
+    </article>
+    <article class="tile teach-tile" data-reveal>
+      <h3>Teach it once.</h3>
+      <p>Wrong category? Click the chip on the toast and pick the right one. Saybar remembers next time.</p>
+      <div class="teach-demo" aria-hidden="true"><span class="tchip" style="--c:var(--c5)">Work</span><svg><use href="#i-arrow"/></svg><span class="tchip" style="--c:var(--c4)">Home</span></div>
+    </article>
+    <article class="tile bar-tile" data-reveal>
+      <h3>Lives in the menu bar.</h3>
+      <p>No Dock icon, no window in your way. It opens at login if you want it to.</p>
+      <div class="mini-bar" aria-hidden="true"><span></span><span></span><svg><use href="#i-bubble"/></svg><b>9:41</b></div>
+    </article>
+    <article class="tile export-tile" data-reveal>
+      <h3>Yours to take.</h3>
+      <p>Export every note as Markdown, with your links as wiki links.</p>
+      <pre aria-label="An exported note"><span class="md-key">created:</span> 2026-12-18 08:40
+<span class="md-key">categories:</span> Trip
+
+Book the train to Edinburgh for the twelfth
+
+[[Ask the host whether the flat near the castle is free]]</pre>
+    </article>
+    <article class="tile keys-tile" data-reveal>
+      <div>
+        <h3>Shortcuts are yours.</h3>
+        <p>Set your own in Settings. Press any of these on your keyboard and watch them light up.</p>
+      </div>
+      <div class="keyboard" aria-hidden="true"><kbd data-key="Control">⌃</kbd><kbd data-key="Alt">⌥</kbd><kbd data-key="Meta">⌘</kbd><kbd data-key=" " class="space">Space</kbd><kbd data-key="n">N</kbd><kbd data-key="o">O</kbd></div>
+    </article>
+  </section>
+
+  <section id="download" class="download">
+    <div class="dl-icon" data-reveal><img src="icon.png" alt="The Saybar icon" width="168" height="168"></div>
+    <h2 data-reveal>Talk to your Mac.<br> It'll keep the notes.</h2>
+    <div class="dl-actions" data-reveal>
+      <a class="button download-link" href="https://github.com/saybar-app/saybar/releases/latest"><svg><use href="#i-down"/></svg>Download for Mac</a>
+      <a class="button ghost" href="https://github.com/saybar-app/saybar">View the source</a>
+    </div>
+    <p class="dl-meta" data-reveal><span class="version">Free</span> · macOS 26 or later · Apple Silicon</p>
   </section>
 </main>
 
-<footer>
-  <p>Sorting uses Apple Intelligence where it's available, and works without it.</p>
-  <p>Free and open source under the MIT License. <a href="https://github.com/saybar-app/saybar">Source on GitHub</a></p>
+<footer class="footer">
+  <p><svg><use href="#i-bubble-fill"/></svg>Saybar</p>
+  <p>Free and open source under the MIT License · <a href="https://github.com/saybar-app/saybar">Source</a> · <a href="appcast.xml">Update feed</a></p>
 </footer>
-
-<script>
-  // The newest disk image and its version come from the update feed, so the button never
-  // needs editing for a new release. Without the feed it links to the releases page.
-  (function () {
-    var sparkle = "http://www.andymatuschak.org/xml-namespaces/sparkle";
-    fetch("appcast.xml", { cache: "no-store" })
-      .then(function (response) { return response.ok ? response.text() : Promise.reject(); })
-      .then(function (text) {
-        var doc = new DOMParser().parseFromString(text, "application/xml");
-        var newest = null, newestBuild = -1;
-        Array.prototype.forEach.call(doc.getElementsByTagName("item"), function (item) {
-          var enclosure = item.getElementsByTagName("enclosure")[0];
-          if (!enclosure) return;
-          var buildNode = item.getElementsByTagNameNS(sparkle, "version")[0];
-          var build = parseInt(buildNode ? buildNode.textContent : enclosure.getAttributeNS(sparkle, "version"), 10) || 0;
-          if (build > newestBuild) { newestBuild = build; newest = item; }
-        });
-        if (!newest) return;
-        var enclosure = newest.getElementsByTagName("enclosure")[0];
-        var url = enclosure.getAttribute("url") || "";
-        if (url.indexOf("https://github.com/saybar-app/saybar/releases/download/") !== 0) return;
-        document.getElementById("download").href = url;
-        var versionNode = newest.getElementsByTagNameNS(sparkle, "shortVersionString")[0];
-        var version = versionNode ? versionNode.textContent : enclosure.getAttributeNS(sparkle, "shortVersionString");
-        if (version) document.getElementById("version").textContent = "Version " + version + ", free";
-      })
-      .catch(function () {});
-  })();
-</script>
 </body>
 </html>
