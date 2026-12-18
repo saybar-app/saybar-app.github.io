@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Saybar: voice notes from your menu bar</title>
+<meta name="description" content="Hold a shortcut, speak, and your note is saved, sorted and linked, all on your Mac. Free and open source.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#F6F4EF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#10131C" media="(prefers-color-scheme: dark)">
+<meta property="og:title" content="Saybar">
+<meta property="og:description" content="Hold a shortcut, speak, and your note is saved, sorted and linked, all on your Mac.">
+<meta property="og:image" content="https://saybar.app/icon.png">
+<meta property="og:url" content="https://saybar.app/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="alternate" type="application/rss+xml" title="Saybar updates" href="appcast.xml">
+<style>
+  :root {
+    --scene: #F6F4EF;
+    --ink: #16181D;
+    --ink-quiet: rgba(22, 24, 29, 0.78);
+    --card: rgba(255, 255, 255, 0.72);
+    --hairline: rgba(22, 24, 29, 0.10);
+    --accent: #F5A524;
+    --accent-ink: #1F1400;
+    --bloom-pink: rgba(226, 120, 154, 0.34);
+    --bloom-purple: rgba(141, 127, 224, 0.30);
+    --bloom-marigold: rgba(245, 165, 36, 0.24);
+    --bloom-blue: rgba(89, 158, 220, 0.20);
+    --radius-card: 18px;
+    --gutter: 16px;
+    --column: 880px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --scene: #10131C;
+      --ink: #F2F3F5;
+      --ink-quiet: rgba(242, 243, 245, 0.80);
+      --card: rgba(27, 31, 43, 0.72);
+      --hairline: rgba(242, 243, 245, 0.12);
+      --accent: #FFB84D;
+      --bloom-pink: rgba(226, 120, 154, 0.30);
+      --bloom-purple: rgba(141, 127, 224, 0.30);
+      --bloom-marigold: rgba(255, 184, 77, 0.20);
+      --bloom-blue: rgba(116, 177, 232, 0.16);
+    }
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--scene);
+    color: var(--ink);
+    font-family: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-size: 17px;
+    line-height: 1.5;
+    overflow-x: hidden;
+  }
+
+  /* The scene: soft blooms drifting slowly behind everything, as in the app. */
+  .scene { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+  .bloom { position: absolute; width: 70vmax; height: 70vmax; border-radius: 50%; }
+  .bloom.pink { background: radial-gradient(closest-side, var(--bloom-pink), transparent); top: -30vmax; left: -22vmax; animation: drift-a 75s ease-in-out infinite alternate; }
+  .bloom.purple { background: radial-gradient(closest-side, var(--bloom-purple), transparent); bottom: -34vmax; right: -24vmax; animation: drift-b 75s ease-in-out infinite alternate; }
+  .bloom.blue { background: radial-gradient(closest-side, var(--bloom-blue), transparent); top: 30vh; left: -40vmax; animation: drift-b 90s ease-in-out infinite alternate; }
+  .bloom.marigold { width: 36vmax; height: 36vmax; background: radial-gradient(closest-side, var(--bloom-marigold), transparent); top: 18vh; right: -14vmax; animation: drift-a 60s ease-in-out infinite alternate; }
+  @keyframes drift-a { to { transform: translate(5vmax, 4vmax); } }
+  @keyframes drift-b { to { transform: translate(-4vmax, -5vmax); } }
+  @media (prefers-reduced-motion: reduce) { .bloom { animation: none; } }
+
+  main { max-width: var(--column); margin: 0 auto; padding: 72px var(--gutter) 40px; }
+
+  .hero { text-align: center; }
+  .hero img {
+    width: 152px; height: 152px;
+    border-radius: 34px;
+    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.28);
+  }
+  h1 { font-size: clamp(44px, 9vw, 64px); line-height: 1.05; letter-spacing: -0.02em; margin: 28px 0 12px; font-weight: 800; }
+  .lede { font-size: clamp(19px, 3.2vw, 22px); color: var(--ink-quiet); max-width: 560px; margin: 0 auto; }
+
+  .download { margin: 36px 0 0; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  .button {
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 15px 28px;
+    border-radius: 999px;
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-weight: 700; font-size: 18px;
+    text-decoration: none;
+    box-shadow: 0 8px 28px rgba(245, 165, 36, 0.35);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .button:hover { transform: translateY(-1px); box-shadow: 0 12px 34px rgba(245, 165, 36, 0.45); }
+  .button:active { transform: translateY(1px) scale(0.98); }
+  .button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+  .button svg { width: 20px; height: 20px; }
+  .meta { color: var(--ink-quiet); font-size: 15px; margin: 0; }
+
+  .features { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin: 72px 0 0; padding: 0; list-style: none; }
+  .card {
+    background: var(--card);
+    border-radius: var(--radius-card);
+    padding: 22px 22px 20px;
+    -webkit-backdrop-filter: blur(24px) saturate(1.3);
+    backdrop-filter: blur(24px) saturate(1.3);
+  }
+  .card h2 { font-size: 20px; margin: 0 0 6px; font-weight: 700; }
+  .card p { margin: 0; color: var(--ink-quiet); }
+
+  kbd {
+    font-family: inherit; font-size: 0.88em; font-weight: 600;
+    padding: 1px 7px; border-radius: 6px;
+    background: var(--hairline);
+    white-space: nowrap;
+  }
+
+  .shortcuts { margin: 48px 0 0; }
+  .shortcuts h2 { font-size: 22px; margin: 0 0 12px; text-align: center; }
+  .shortcuts table { width: 100%; border-collapse: separate; border-spacing: 0; }
+  .shortcuts td { padding: 12px 16px; vertical-align: top; }
+  .shortcuts tr + tr td { border-top: 1px solid var(--hairline); }
+  .shortcuts td:first-child { width: 46%; }
+  .shortcuts td:last-child { color: var(--ink-quiet); }
+
+  footer { text-align: center; color: var(--ink-quiet); font-size: 15px; padding: 56px var(--gutter) 40px; }
+  footer a, .meta a { color: inherit; text-underline-offset: 3px; }
+  footer p { margin: 4px 0; }
+
+  @media (max-width: 640px) {
+    main { padding-top: 48px; }
+    .hero img { width: 120px; height: 120px; border-radius: 27px; }
+    .features { grid-template-columns: 1fr; margin-top: 56px; }
+    .shortcuts td { display: block; width: auto !important; padding: 4px 16px; }
+    .shortcuts td:first-child { padding-top: 12px; }
+    .shortcuts td:last-child { padding-bottom: 12px; }
+    .shortcuts tr + tr td { border-top: none; }
+    .shortcuts tr + tr td:first-child { border-top: 1px solid var(--hairline); }
+  }
+</style>
+</head>
+<body>
+<div class="scene" aria-hidden="true">
+  <div class="bloom pink"></div>
+  <div class="bloom blue"></div>
+  <div class="bloom purple"></div>
+  <div class="bloom marigold"></div>
+</div>
+
+<main>
+  <section class="hero">
+    <img src="icon.png" alt="The Saybar icon: a smiling marigold speech bubble" width="152" height="152">
+    <h1>Saybar</h1>
+    <p class="lede">Hold a shortcut, speak, and your note is saved, sorted and linked, all on your Mac.</p>
+    <div class="download">
+      <a class="button" id="download" href="https://github.com/saybar-app/saybar/releases/latest">
+        <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 3v10m0 0-4-4m4 4 4-4M4 16h12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Download for Mac
+      </a>
+      <p class="meta"><span id="version">Free</span> · macOS 26 or later · Apple Silicon</p>
+    </div>
+  </section>
+
+  <ul class="features">
+    <li class="card">
+      <h2>Hold, speak, let go</h2>
+      <p>Hold <kbd>⌃ ⌥ Space</kbd> wherever you are and say what's on your mind. Let go and it's a note. A small toast shows where it was filed.</p>
+    </li>
+    <li class="card">
+      <h2>Sorted for you</h2>
+      <p>Each note lands in a category and is linked to the notes it relates to. Move one yourself and Saybar remembers; your choices always win.</p>
+    </li>
+    <li class="card">
+      <h2>See how it connects</h2>
+      <p>Search, edit and re-file in the Notes window, or switch to the graph to see your categories and the links between notes.</p>
+    </li>
+    <li class="card">
+      <h2>Stays on your Mac</h2>
+      <p>Speech recognition, sorting and storage all happen on device. No account, no analytics, no tracking. The only request it makes is the update check.</p>
+    </li>
+  </ul>
+
+  <section class="shortcuts card" aria-labelledby="shortcuts-title">
+    <h2 id="shortcuts-title">Shortcuts</h2>
+    <table>
+      <tr><td><kbd>⌃ ⌥ Space</kbd> (hold)</td><td>Record a voice note; let go to save</td></tr>
+      <tr><td><kbd>⌃ ⌥ N</kbd></td><td>Type a note</td></tr>
+      <tr><td><kbd>⌃ ⌥ O</kbd></td><td>Open the Notes window</td></tr>
+    </table>
+  </section>
+</main>
+
+<footer>
+  <p>Sorting uses Apple Intelligence where it's available, and works without it.</p>
+  <p>Free and open source under the MIT License. <a href="https://github.com/saybar-app/saybar">Source on GitHub</a></p>
+</footer>
+
+<script>
+  // The newest disk image and its version come from the update feed, so the button never
+  // needs editing for a new release. Without the feed it links to the releases page.
+  (function () {
+    var sparkle = "http://www.andymatuschak.org/xml-namespaces/sparkle";
+    fetch("appcast.xml", { cache: "no-store" })
+      .then(function (response) { return response.ok ? response.text() : Promise.reject(); })
+      .then(function (text) {
+        var doc = new DOMParser().parseFromString(text, "application/xml");
+        var newest = null, newestBuild = -1;
+        Array.prototype.forEach.call(doc.getElementsByTagName("item"), function (item) {
+          var enclosure = item.getElementsByTagName("enclosure")[0];
+          if (!enclosure) return;
+          var buildNode = item.getElementsByTagNameNS(sparkle, "version")[0];
+          var build = parseInt(buildNode ? buildNode.textContent : enclosure.getAttributeNS(sparkle, "version"), 10) || 0;
+          if (build > newestBuild) { newestBuild = build; newest = item; }
+        });
+        if (!newest) return;
+        var enclosure = newest.getElementsByTagName("enclosure")[0];
+        var url = enclosure.getAttribute("url") || "";
+        if (url.indexOf("https://github.com/saybar-app/saybar/releases/download/") !== 0) return;
+        document.getElementById("download").href = url;
+        var versionNode = newest.getElementsByTagNameNS(sparkle, "shortVersionString")[0];
+        var version = versionNode ? versionNode.textContent : enclosure.getAttributeNS(sparkle, "shortVersionString");
+        if (version) document.getElementById("version").textContent = "Version " + version + ", free";
+      })
+      .catch(function () {});
+  })();
+</script>
+</body>
+</html>
