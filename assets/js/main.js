@@ -1,9 +1,9 @@
-import { store } from './store.js?v=9';
-import { sound } from './sound.js?v=9';
-import { setupToasts } from './toast.js?v=9';
-import { setupCapture } from './capture.js?v=9';
-import { setupNotesWindow } from './notes-window.js?v=9';
-import { setupConsent } from './consent.js?v=9';
+import { store } from './store.js?v=10';
+import { sound } from './sound.js?v=10';
+import { setupToasts } from './toast.js?v=10';
+import { setupCapture } from './capture.js?v=10';
+import { setupNotesWindow } from './notes-window.js?v=10';
+import { setupConsent } from './consent.js?v=10';
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = selector => document.querySelector(selector);
@@ -157,6 +157,16 @@ $('.tile-field').addEventListener('submit', event => {
 });
 
 // ---------- Download: the newest disk image and version come from the update feed ----------
+let latestVersion = '';
+
+// A download counts in Analytics (by country) for visitors who allowed it; GitHub counts every one.
+$$('.download-link').forEach(link => link.addEventListener('click', () => {
+  window.gtag?.('event', 'download', {
+    app_version: latestVersion || 'unknown',
+    link_location: link.closest('.menubar') ? 'menu bar' : 'download section',
+  });
+}));
+
 fetch('appcast.xml', { cache: 'no-store' })
   .then(response => (response.ok ? response.text() : Promise.reject()))
   .then(text => {
@@ -175,6 +185,9 @@ fetch('appcast.xml', { cache: 'no-store' })
     if (!url.startsWith('https://github.com/saybar-app/saybar/releases/download/')) return;
     $$('.download-link').forEach(link => { link.href = url; });
     const version = newest.getElementsByTagNameNS(sparkle, 'shortVersionString')[0]?.textContent;
-    if (version) $$('.version').forEach(el => { el.textContent = `Version ${version}, free`; });
+    if (version) {
+      latestVersion = version;
+      $$('.version').forEach(el => { el.textContent = `Version ${version}, free`; });
+    }
   })
   .catch(() => {});
