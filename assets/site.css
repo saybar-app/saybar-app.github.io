@@ -618,7 +618,15 @@ mark { background: rgba(255, 184, 77, 0.28); color: inherit; border-radius: 4px;
 .footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; padding: 26px var(--gutter) 34px; border-top: 1px solid var(--hair); font-size: 14px; color: var(--ink-50); }
 .footer p { margin: 0; display: flex; align-items: center; gap: 8px; }
 .footer p:first-child { color: var(--ink-86); font-weight: 750; }
-.footer svg { width: 17px; height: 17px; color: var(--accent); }
+.footer > p:first-child svg { width: 17px; height: 17px; color: var(--accent); }
+.with-icon { display: inline-flex; align-items: center; gap: 6px; }
+.with-icon svg { width: 14px; height: 14px; }
+.menu-links .with-icon svg { width: 15px; height: 15px; }
+.menu-glyph { width: 14px; height: 14px; opacity: 0.7; }
+.credit { color: var(--ink-70); }
+.credit .heart { width: 14px; height: 14px; color: var(--c4); margin: 0 1px; filter: drop-shadow(0 0 6px rgba(237, 144, 173, 0.55)); transition: transform 0.2s var(--spring); }
+.credit:hover .heart { transform: scale(1.2); }
+.credit a { color: var(--ink); font-weight: 650; }
 .footer a { color: var(--ink-70); text-decoration-color: var(--hair-2); text-underline-offset: 3px; }
 
 /* ---------- Smaller screens ---------- */

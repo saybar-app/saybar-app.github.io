@@ -1,8 +1,8 @@
-import { store } from './store.js?v=6';
-import { sound } from './sound.js?v=6';
-import { setupToasts } from './toast.js?v=6';
-import { setupCapture } from './capture.js?v=6';
-import { setupNotesWindow } from './notes-window.js?v=6';
+import { store } from './store.js?v=7';
+import { sound } from './sound.js?v=7';
+import { setupToasts } from './toast.js?v=7';
+import { setupCapture } from './capture.js?v=7';
+import { setupNotesWindow } from './notes-window.js?v=7';
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = selector => document.querySelector(selector);

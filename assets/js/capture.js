@@ -1,7 +1,7 @@
 // The hold-to-talk demo: the pill grows out of the menu-bar bubble, the waveform moves and the
 // words land one by one, then the note is saved and the toast appears. Nothing is recorded;
 // the "speech" is one of the lines in data.js.
-import { VOICE_LINES } from './data.js?v=6';
+import { VOICE_LINES } from './data.js?v=7';
 
 const MIN_HOLD = 400;          // shorter holds are discarded, as in the app
 const TAP_PAUSE = 1700;        // tap mode saves after a pause
