@@ -260,27 +260,6 @@ svg { width: 1em; height: 1em; flex: none; }
 .picker i { width: 8px; height: 8px; border-radius: 50%; background: var(--c, transparent); box-shadow: inset 0 0 0 1.5px var(--ink-50); }
 .picker i[style] { box-shadow: 0 0 6px var(--c); }
 
-/* ---------- Analytics consent ---------- */
-.consent {
-  position: fixed; z-index: 56; left: 16px; bottom: 16px; width: min(390px, calc(100vw - 32px));
-  padding: 16px 16px 14px 18px; border-radius: 22px;
-  background: rgba(22, 25, 34, 0.86);
-  -webkit-backdrop-filter: blur(30px) saturate(1.6); backdrop-filter: blur(30px) saturate(1.6);
-  border: 1px solid var(--glass-edge); box-shadow: 0 22px 50px rgba(0, 0, 0, 0.45);
-  animation: toast-in 0.4s var(--spring);
-}
-.consent p { margin: 0; font-size: 14.5px; line-height: 1.45; color: var(--ink-70); }
-.consent strong { color: var(--ink); font-weight: 700; }
-.consent-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
-.consent-actions button { border: 0; border-radius: 999px; padding: 7px 15px; font-size: 14px; font-weight: 650; transition: background 0.15s, box-shadow 0.2s, transform 0.15s; }
-.consent-actions button:active { transform: scale(0.97); }
-.consent-no { background: var(--fill-2); color: var(--ink); }
-.consent-no:hover { background: rgba(242, 243, 245, 0.14); }
-.consent-yes { background: var(--accent); color: var(--accent-ink); }
-.consent-yes:hover { box-shadow: 0 0 18px var(--accent-glow); }
-.consent-open { border: 0; background: none; padding: 0; font-size: inherit; color: var(--ink-70); text-decoration: underline; text-decoration-color: var(--hair-2); text-underline-offset: 3px; }
-.consent-open:hover { color: var(--ink); }
-
 /* ---------- Shared bits ---------- */
 .kicker { margin: 0 0 14px; font-size: 14px; font-weight: 700; letter-spacing: 0.02em; color: var(--accent); }
 h1, h2, h3 { margin: 0; font-weight: 800; letter-spacing: -0.035em; line-height: 0.98; }
@@ -705,8 +684,6 @@ mark { background: rgba(255, 184, 77, 0.28); color: inherit; border-radius: 4px;
 }
 @media (max-width: 560px) {
   h2 br { display: none; }
-  .consent { left: 12px; right: 12px; bottom: 12px; width: auto; }
-  body.consent-showing .toasts { bottom: 168px; }
   .eyebrow-more { display: none; }
   h1 { font-size: clamp(56px, 17vw, 80px); }
   .keys kbd { min-width: 48px; height: 50px; }

@@ -18,8 +18,10 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="alternate" type="application/rss+xml" title="Saybar updates" href="appcast.xml">
-<link rel="stylesheet" href="assets/site.css?v=10">
-<script type="module" src="assets/js/main.js?v=10"></script>
+<!-- Umami counts visits without cookies or personal data; it only runs on saybar.app. -->
+<script defer src="https://cloud.umami.is/script.js" data-website-id="3aa730c4-d69a-4148-b986-95c8591bc523" data-domains="saybar.app"></script>
+<link rel="stylesheet" href="assets/site.css?v=11">
+<script type="module" src="assets/js/main.js?v=11"></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -93,13 +95,6 @@
   <span class="typed-hint"><kbd>Return</kbd> saves · <kbd>Esc</kbd> cancels</span>
 </form>
 <div class="toasts" aria-live="polite"></div>
-<div class="consent" role="dialog" aria-labelledby="consent-text" hidden>
-  <p id="consent-text"><strong>Counting visits?</strong> This website can use Google Analytics to see how many people stop by. The app itself never tracks you.</p>
-  <div class="consent-actions">
-    <button type="button" class="consent-no" data-consent="deny">No thanks</button>
-    <button type="button" class="consent-yes" data-consent="allow">Allow</button>
-  </div>
-</div>
 <p class="sr-only" aria-live="assertive" id="announcer"></p>
 
 <main id="top">
@@ -299,7 +294,7 @@ Book the train to Edinburgh for the twelfth
 
 <footer class="footer">
   <p><svg><use href="#i-bubble-fill"/></svg>Saybar</p>
-  <p>Free and open source under the MIT License · <a class="with-icon" href="https://github.com/saybar-app/saybar"><svg><use href="#i-github"/></svg>Source</a> · <a href="appcast.xml">Update feed</a> · <button type="button" class="consent-open">Analytics choices</button></p>
+  <p>Free and open source under the MIT License · <a class="with-icon" href="https://github.com/saybar-app/saybar"><svg><use href="#i-github"/></svg>Source</a> · <a href="appcast.xml">Update feed</a></p>
   <p class="credit">Made with <svg class="heart" aria-label="love" role="img"><use href="#i-heart"/></svg> by <a href="https://sethi.io">Dep</a></p>
 </footer>
 </body>

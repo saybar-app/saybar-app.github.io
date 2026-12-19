@@ -1,9 +1,8 @@
-import { store } from './store.js?v=10';
-import { sound } from './sound.js?v=10';
-import { setupToasts } from './toast.js?v=10';
-import { setupCapture } from './capture.js?v=10';
-import { setupNotesWindow } from './notes-window.js?v=10';
-import { setupConsent } from './consent.js?v=10';
+import { store } from './store.js?v=11';
+import { sound } from './sound.js?v=11';
+import { setupToasts } from './toast.js?v=11';
+import { setupCapture } from './capture.js?v=11';
+import { setupNotesWindow } from './notes-window.js?v=11';
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = selector => document.querySelector(selector);
@@ -20,8 +19,6 @@ setupCapture({
   openNotes: () => scrollToSection('notes'),
   openDownload: () => scrollToSection('download'),
 });
-
-setupConsent();
 
 // ---------- Why: the paragraph lights up word by word as it passes through the screen ----------
 const lit = $('[data-lit]');
@@ -159,11 +156,11 @@ $('.tile-field').addEventListener('submit', event => {
 // ---------- Download: the newest disk image and version come from the update feed ----------
 let latestVersion = '';
 
-// A download counts in Analytics (by country) for visitors who allowed it; GitHub counts every one.
+// Each download counts in Umami, with its country; GitHub counts every download of the file too.
 $$('.download-link').forEach(link => link.addEventListener('click', () => {
-  window.gtag?.('event', 'download', {
-    app_version: latestVersion || 'unknown',
-    link_location: link.closest('.menubar') ? 'menu bar' : 'download section',
+  window.umami?.track('download', {
+    version: latestVersion || 'unknown',
+    location: link.closest('.menubar') ? 'menu bar' : 'download section',
   });
 }));
 
